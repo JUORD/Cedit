@@ -8,7 +8,7 @@ The single-file HTML application now includes:
 - Project Explorer with a sample project tree
 - Video preview surface and simulated playhead
 - Timeline with selectable tracks
-- Expandable Layer Inspector: Transform, Animation, Effects
+- Focused Layer Inspector: Caption and Transform/Zoom
 - Basic layer creation and deletion\n- Split a selected timeline layer at the playhead into two clips\n- Per-layer zoom/scale control through Transform\n- Caption text creation and editing on text layers
 - Keyframe marker data
 - Basic code view for project/tool/layer text
@@ -29,7 +29,7 @@ Imported projects must use the supported format identifier vcode-studio-project 
 
 ## Important scope note
 
-This remains a UI and project-data prototype, not a video rendering engine. Cut currently splits a layer's timeline range at the playhead; it does not physically edit a source video file. Zoom changes the selected layer's preview scale. Captions are editable text-layer content. Playback moves a simulated playhead; it does not decode or render imported media. The custom video scripting language, parser, renderer, asset pipeline, and export-to-video system are future milestones.
+This remains a UI and project-data prototype, not a video rendering engine. Cut currently splits a layer's timeline range at the playhead; it does not physically edit a source video file. Zoom changes the selected layer's preview scale. Captions are editable text-layer content. Playback moves a simulated playhead; it does not decode or render imported media. Animation, effects, transitions, and the custom video scripting language, parser, renderer, asset pipeline, and export-to-video system are intentionally out of scope for this first editing pass.
 
 ## Design decisions
 
