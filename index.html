@@ -55,7 +55,7 @@ function validateProject(data){
  if(!Number.isFinite(Number(p.fps))||Number(p.fps)<1||Number(p.fps)>240)throw new Error("قيمة FPS غير صالحة");
  if(!Number.isFinite(Number(p.duration))||Number(p.duration)<=0||Number(p.duration)>86400)throw new Error("مدة المشروع غير صالحة");
  const ids=new Set();
- for(const l of p.layers){if(!l||typeof l.id!=="string"||!l.id||ids.has(l.id))throw new Error("معرّفات الطبقات مفقودة أو مكررة");ids.add(l.id);if(typeof l.name!=="string"||!l.name)throw new Error("اسم طبقة غير صالح");}
+ for(const l of p.layers){if(!l||typeof l.id!=="string"||!l.id||ids.has(l.id))throw new Error("معرّفات الطبقات مفقودة أو مكررة");ids.add(l.id);if(typeof l.name!=="string"||!l.name||typeof l.type!=="string")throw new Error("اسم أو نوع طبقة غير صالح");for(const k of ["x","y","width","height","rotation","scale","opacity","start","duration"]){if(!Number.isFinite(Number(l[k])))throw new Error("قيمة غير رقمية في الطبقة "+l.name+": "+k);}if(!Array.isArray(l.keyframes)||Number(l.width)<0||Number(l.height)<0||Number(l.scale)<0||Number(l.opacity)<0||Number(l.opacity)>100||Number(l.start)<0||Number(l.duration)<=0)throw new Error("خصائص غير صالحة في الطبقة "+l.name);}
  return p;
 }
 function loadProjectData(p){project.name=p.name||"Imported Project";project.fps=Number(p.fps);project.duration=Number(p.duration);project.layers=clone(p.layers);selectedId=project.layers[0].id;frame=0;undoStack=[];redoStack=[];snapshot();syncInspector();setFrame(frame);}
