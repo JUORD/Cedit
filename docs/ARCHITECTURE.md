@@ -24,6 +24,7 @@ The prototype keeps layer data in one JavaScript project object. Inspector contr
 - JSON export creates a portable backup.
 - JSON import validates the format identifier, schema version, project FPS, duration, layer IDs, and layer names before replacing the active project.
 - Current schema: vcode-studio-project, version 1.
+- JSON Schema definition: schemas/project-v1.schema.json.
 
 ## Layer model
 
