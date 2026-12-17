@@ -9,8 +9,10 @@ The single-file HTML application now includes:
 - Video preview surface and simulated playhead
 - Timeline with selectable tracks
 - Focused Layer Inspector: Caption and Transform/Zoom
-- Basic layer creation and deletion\n- Split a selected timeline layer at the playhead into two clips\n- Per-layer zoom/scale control through Transform\n- Caption text creation and editing on text layers
-- Keyframe marker data
+- Basic layer creation and deletion
+- Split a selected timeline layer at the playhead into two clips
+- Per-layer zoom/scale control through Transform
+- Caption text creation and editing on text layers
 - Basic code view for project/tool/layer text
 - Local project persistence and startup restore through browser storage
 - Versioned JSON project export and import with structural validation
@@ -35,7 +37,6 @@ This remains a UI and project-data prototype, not a video rendering engine. Cut 
 
 - File Explorer and Timeline are both present.
 - Layer editing uses a split visual/code approach.
-- Layer Inspector has Transform, Animation, and Effects sections.
-- Shared effect instances are configured centrally through UsedTools; layer-level Effects are informational.
+- The current Inspector exposes only Caption and Transform/Zoom controls.
 - Layer number controls stacking order, not media type.
 - Stable layer IDs are separate from visible names and ordering.
