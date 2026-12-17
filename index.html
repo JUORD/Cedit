@@ -48,7 +48,21 @@ function addLayer(){snapshot();const n=project.layers.length+1,l={id:"layer_"+Ma
 function deleteSelected(){if(project.layers.length===1){notify("يجب إبقاء طبقة واحدة على الأقل");return}snapshot();const i=project.layers.findIndex(l=>l.id===selectedId);project.layers.splice(i,1);selectedId=project.layers[Math.max(0,i-1)].id;syncInspector();notify("تم حذف الطبقة")}
 function addKey(){snapshot();const l=selected();l.keyframes.push({frame,value:{x:l.x,y:l.y,scale:l.scale,rotation:l.rotation,opacity:l.opacity},easing:$("#easing").value});$("#keyCount").value=l.keyframes.length;renderTracks();notify("تمت إضافة Keyframe عند "+frame+"f")}
 function setFrame(n){frame=Math.max(0,Math.min(project.duration*project.fps,n));const sec=Math.floor(frame/project.fps),f=frame%project.fps;$("#timecode").textContent="00:"+String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")+":"+String(f).padStart(2,"0");renderTracks()}
-function serialize(){return JSON.stringify({project,layers:project.layers},null,2)}
+function serialize(){return JSON.stringify({format:"vcode-studio-project",version:1,project:{name:project.name,fps:project.fps,duration:project.duration,layers:project.layers}},null,2)}
+function validateProject(data){
+ if(!data||data.format!=="vcode-studio-project"||data.version!==1||!data.project||!Array.isArray(data.project.layers)||data.project.layers.length===0)throw new Error("ملف المشروع غير صالح أو إصداره غير مدعوم");
+ const p=data.project;
+ if(!Number.isFinite(Number(p.fps))||Number(p.fps)<1||Number(p.fps)>240)throw new Error("قيمة FPS غير صالحة");
+ if(!Number.isFinite(Number(p.duration))||Number(p.duration)<=0||Number(p.duration)>86400)throw new Error("مدة المشروع غير صالحة");
+ const ids=new Set();
+ for(const l of p.layers){if(!l||typeof l.id!=="string"||!l.id||ids.has(l.id))throw new Error("معرّفات الطبقات مفقودة أو مكررة");ids.add(l.id);if(typeof l.name!=="string"||!l.name)throw new Error("اسم طبقة غير صالح");}
+ return p;
+}
+function loadProjectData(p){project.name=p.name||"Imported Project";project.fps=Number(p.fps);project.duration=Number(p.duration);project.layers=clone(p.layers);selectedId=project.layers[0].id;frame=0;undoStack=[];redoStack=[];snapshot();syncInspector();setFrame(frame);}
+function exportProject(){const blob=new Blob([serialize()],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="vcode-project.vcode.json";a.click();URL.revokeObjectURL(url);notify("تم تصدير ملف المشروع JSON");}
+function importProjectFile(file){if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const p=validateProject(JSON.parse(reader.result));loadProjectData(p);localStorage.setItem("vcode-studio-project",serialize());notify("تم استيراد المشروع بنجاح");}catch(e){notify("فشل الاستيراد: "+e.message);}};reader.onerror=()=>notify("تعذرت قراءة الملف");reader.readAsText(file);}
+function restoreLocalProject(){try{const raw=localStorage.getItem("vcode-studio-project");if(!raw)return false;loadProjectData(validateProject(JSON.parse(raw)));return true;}catch(e){console.warn("Saved project could not be restored:",e);return false;}}
+let autosaveTimer;function scheduleAutosave(){clearTimeout(autosaveTimer);autosaveTimer=setTimeout(()=>{try{localStorage.setItem("vcode-studio-project",serialize());}catch(e){notify("تعذر الحفظ التلقائي؛ صدّر نسخة JSON");}},700);}
 const fileSamples={"Effects.tools":"DEFINE Blur {\n  PARAMETERS { Strength: NUMBER; Quality: INTEGER }\n  DEFAULT { Strength: 50; Quality: 3 }\n}\n","Animation.tools":"DEFINE Keyframe {\n  PARAMETERS { Frame: INTEGER; Value: NUMBER; Easing: STRING }\n}\n","UsedTools":"INSTANCE Blur_01 {\n  TOOL: Blur\n  TARGET: [layer_title]\n  SETTINGS { Strength: 50; Quality: 3 }\n}\n","Timeline":"TIMELINE {\n  FPS: 30\n  DURATION: 12s\n}\n","Project.config":"PROJECT {\n  NAME: MyProject\n  WIDTH: 1080\n  HEIGHT: 1920\n  FPS: 30\n}\n"};
 function openFile(name){activeFile=name;$("#editorTitle").textContent=name;const l=selected();let content=fileSamples[name];if(name.endsWith(".layer"))content='LAYER "'+l.name+'" {\n  ID: "'+l.id+'"\n  TYPE: '+l.type.toUpperCase()+'\n  TRANSFORM { X: '+l.x+'; Y: '+l.y+'; SCALE: '+l.scale+'; ROTATION: '+l.rotation+'; OPACITY: '+l.opacity+' }\n}\n';$("#code").value=content||"";showPanel("editor")}
 $$("[data-file]").forEach(e=>e.onclick=()=>openFile(e.dataset.file));
