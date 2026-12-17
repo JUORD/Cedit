@@ -4,7 +4,7 @@
 
 A code-driven video editing environment with a visual workspace. The visual workflow takes cues from mobile motion-design editors, while project data and execution remain independent.
 
-## V1.2 workspace
+## Current basic editing scope
 
 1. Project Explorer
 2. Video Preview
@@ -13,7 +13,7 @@ A code-driven video editing environment with a visual workspace. The visual work
 5. Code Editor surface
 6. Project import/export controls
 
-## Unified project state
+## First editing operations\n\n- **Cut:** split the selected layer's timeline interval at the playhead into two adjacent layers, assigning the new segment a fresh ID. Keyframes on the second segment are offset relative to its new start.\n- **Zoom:** use the selected layer's Transform scale value to enlarge or reduce it in the preview.\n- **Captions:** create a text layer and edit its caption string in the Inspector.\n\nThese are project-data and preview operations only. There is no source-video decoder, physical media trim, or final video renderer yet.\n\n## Unified project state
 
 The prototype keeps layer data in one JavaScript project object. Inspector controls, preview transforms, and timeline rows read from that object. Project JSON serializes the project metadata and layer collection.
 
