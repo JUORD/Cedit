@@ -10,7 +10,7 @@
 @media(max-width:620px){.topbar{height:50px}.status{display:none}.top-actions button{padding:6px 8px}.mobile-nav{display:flex;gap:5px;padding:7px 8px;overflow:auto;border-bottom:1px solid var(--line);background:#141720}.mobile-nav button{white-space:nowrap;font-size:12px;padding:6px 10px}.layout{height:auto;min-height:calc(100vh - 100px);display:flex;flex-direction:column;padding:7px}.panel{width:100%}.files{display:none;min-height:180px}.preview{height:48vh;min-height:290px}.video-frame{height:100%;max-height:350px}.timeline{height:225px;min-height:225px}.inspector{min-height:300px}.inspector-body{display:flex}.editor{height:55vh;min-height:320px}.panel-title{height:38px}}
 </style></head>
 <body>
-<header class="topbar"><div><span class="brand"><b>V</b>Code Studio</span><span class="status">V1.1 · Project Workspace</span></div><div class="top-actions"><button id="undo" title="تراجع">↶</button><button id="redo" title="إعادة">↷</button><button id="importProject">استيراد</button><button id="exportProject">تصدير JSON</button><button id="save" class="primary">حفظ</button><input id="projectFile" type="file" accept=".json,application/json" hidden></div></header>
+<header class="topbar"><div><span class="brand"><b>V</b>Code Studio</span><span class="status">V1.2 · Project Workspace</span></div><div class="top-actions"><button id="undo" title="تراجع">↶</button><button id="redo" title="إعادة">↷</button><button id="importProject">استيراد</button><button id="exportProject">تصدير JSON</button><button id="save" class="primary">حفظ</button><input id="projectFile" type="file" accept=".json,application/json" hidden></div></header>
 <nav class="mobile-nav"><button data-show="files">الملفات</button><button data-show="preview">المعاينة</button><button data-show="timeline">Timeline</button><button data-show="inspector">Inspector</button><button data-show="editor">Code</button></nav>
 <main class="layout">
 <section class="panel files" id="files"><div class="panel-title"><span>Project Explorer</span><span class="tree-actions"><button id="addLayer" title="إضافة طبقة">＋</button></span></div><div class="tree" id="fileTree">
@@ -69,15 +69,15 @@ $$("[data-file]").forEach(e=>e.onclick=()=>openFile(e.dataset.file));
 function showPanel(id){if(innerWidth<=620){$$(".layout > .panel").forEach(p=>p.classList.add("hidden"));$("#"+id).classList.remove("hidden")}else if(id==="editor"){ $("#preview").classList.add("hidden");$("#editor").style.display="flex";$("#editor").classList.remove("hidden")}}
 $$("[data-show]").forEach(b=>b.onclick=()=>{const id=b.dataset.show;$$(".layout > .panel").forEach(p=>p.classList.add("hidden"));$("#"+id).classList.remove("hidden");if(id==="editor")$("#editor").style.display="flex"});
 $("#closeEditor").onclick=()=>{$("#editor").classList.add("hidden");$("#preview").classList.remove("hidden")};
-$("#applyCode").onclick=()=>{const l=selected(),txt=$("#code").value;const m=txt.match(/X:\s*(-?\d+(?:\.\d+)?)/);if(m)l.x=Number(m[1]);const y=txt.match(/Y:\s*(-?\d+(?:\.\d+)?)/);if(y)l.y=Number(y[1]);snapshot();syncInspector();notify("تم تطبيق القيم المقروءة من الملف النصي")};
+$("#applyCode").onclick=()=>{const l=selected(),txt=$("#code").value;const m=txt.match(/X:\s*(-?\d+(?:\.\d+)?)/);if(m)l.x=Number(m[1]);const y=txt.match(/Y:\s*(-?\d+(?:\.\d+)?)/);if(y)l.y=Number(y[1]);snapshot();syncInspector();scheduleAutosave();notify("تم تطبيق القيم المقروءة من الملف النصي")};
 $("#openUsed").onclick=()=>openFile("UsedTools");
 $("#addLayer").onclick=$("#timelineAdd").onclick=addLayer;$("#deleteLayer").onclick=deleteSelected;$("#addKey").onclick=$("#addKeyTimeline").onclick=addKey;
 $("#play").onclick=()=>{playing=!playing;$("#play").textContent=playing?"Ⅱ إيقاف":"▶ تشغيل";if(playing){const tick=()=>{if(!playing)return;setFrame(frame+1);if(frame>=project.duration*project.fps){playing=false;$("#play").textContent="▶ تشغيل";return}setTimeout(tick,1000/project.fps)};tick()}};
 $("#prevFrame").onclick=()=>setFrame(frame-1);$("#nextFrame").onclick=()=>setFrame(frame+1);
 $("#zoomIn").onclick=()=>{zoom=Math.min(2,zoom+.1);$("#tracks").style.zoom=zoom};$("#zoomOut").onclick=()=>{zoom=Math.max(.6,zoom-.1);$("#tracks").style.zoom=zoom};
 $("#collapseAll").onclick=()=>{const ds=$$("details"),open=ds.some(d=>d.open);ds.forEach(d=>d.open=!open);$("#collapseAll").textContent=open?"توسيع الكل":"طيّ الكل"};
-$("#undo").onclick=()=>{if(undoStack.length<2)return;redoStack.push(undoStack.pop());const old=undoStack[undoStack.length-1];project.layers=clone(old.layers);selectedId=project.layers[0].id;syncInspector();notify("تم التراجع")};
-$("#redo").onclick=()=>{if(!redoStack.length)return;const s=redoStack.pop();undoStack.push(clone(s));project.layers=clone(s.layers);selectedId=project.layers[0].id;syncInspector();notify("تمت إعادة التغيير")};
+$("#undo").onclick=()=>{if(undoStack.length<2)return;redoStack.push(undoStack.pop());const old=undoStack[undoStack.length-1];project.layers=clone(old.layers);selectedId=project.layers[0].id;syncInspector();scheduleAutosave();notify("تم التراجع")};
+$("#redo").onclick=()=>{if(!redoStack.length)return;const s=redoStack.pop();undoStack.push(clone(s));project.layers=clone(s.layers);selectedId=project.layers[0].id;syncInspector();scheduleAutosave();notify("تمت إعادة التغيير")};
 $("#save").onclick=()=>{try{localStorage.setItem("vcode-studio-project",serialize());notify("تم حفظ المشروع على هذا الجهاز")}catch(e){notify("تعذر الحفظ المحلي؛ استخدم تصدير JSON")}};
 $("#exportProject").onclick=exportProject;
 $("#importProject").onclick=()=>$("#projectFile").click();
