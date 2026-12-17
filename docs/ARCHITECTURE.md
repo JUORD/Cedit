@@ -38,7 +38,7 @@ Each layer has:
 
 The layer index determines stacking order. The media type is independent of its index.
 
-## Shared tools
+## Deferred tools\n\nAnimation controls, effects, transitions, and additional tool libraries are hidden in this first pass. They will be considered only after cut, zoom, and captions are stable.\n\n## Shared tools
 
 Tool definitions live under Tools/. Instances and shared settings live in UsedTools. A layer may consume a shared effect instance, but the instance settings are edited centrally rather than overridden by the layer.
 
